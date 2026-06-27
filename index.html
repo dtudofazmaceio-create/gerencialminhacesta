@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cesta · Gerencial</title>
+<style>
+  :root {
+    --verde-fundo: #0f2e22; --verde-escuro: #1b4332; --verde: #2d6a4f; --verde-claro: #40916c;
+    --verde-suave: #74c69d; --verde-papel: #eef3ec; --creme: #fbfdf8; --oferta: #ffb703; --oferta-forte: #fb8500;
+    --preco-promo: #d62828; --tinta: #13241c; --cinza: #647067; --linha: #dde6db; --branco: #fff;
+    --sombra: 0 1px 3px rgba(15,46,34,.1), 0 10px 30px rgba(15,46,34,.08); --raio: 16px;
+    --gestao: #264653; --gestao-claro: #2a9d8f; --patroc: #7048e8; --patroc-claro: #9775fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--verde-papel); color: var(--tinta); line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: "Georgia", serif; letter-spacing: -0.02em; line-height: 1.2; font-weight: 700; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; transition: all 0.2s ease; }
+  input, select, textarea { font-family: inherit; font-size: 16px; transition: all 0.2s ease; }
+  a { color: var(--verde); text-decoration: none; }
+
+  /* Layout Base */
+  .topo { background: var(--gestao); color: #eaf3ec; padding: 12px 20px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .marca .cesta { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--gestao-claro), #1d6f64); font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .marca .selo-g { font-size: 10px; background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 20px; letter-spacing: 0.05em; text-transform: uppercase; font-family: sans-serif; }
+  
+  .topo .dir { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .nuvem { font-size: 12px; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 20px; }
+  .nuvem .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--gestao-claro); box-shadow: 0 0 8px var(--gestao-claro); }
+  .quem { font-size: 12px; text-align: right; line-height: 1.2; }
+  .quem b { display: block; font-size: 14px; color: #fff; }
+  .btn-sair { background: rgba(255,255,255,0.1); color: #fff; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.1); }
+  .btn-sair:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 100px; width: 100%; }
+
+  /* Componentes Reutilizáveis */
+  .btn { 
+    background: var(--gestao); color: #fff; padding: 12px 24px; border-radius: 12px; 
+    font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; 
+    gap: 8px; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .btn:hover { background: #1c3742; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .btn:active { transform: translateY(0); }
+  .btn.full { width: 100%; }
+  .btn.verde { background: var(--verde); }
+  .btn.verde:hover { background: var(--verde-escuro); }
+  .btn.fantasma { background: #fff; color: var(--gestao); border: 1.5px solid var(--gestao-claro); box-shadow: none; }
+  .btn.fantasma:hover { background: #f0f7f6; }
+  .btn.oferta { background: var(--oferta-forte); }
+  .btn.patroc { background: var(--patroc); }
+  .btn.perigo { background: #fff; color: var(--preco-promo); border: 1.5px solid #f2c1c1; box-shadow: none; }
+  .btn.perigo:hover { background: #fff5f5; border-color: var(--preco-promo); }
+  .btn.peq { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  .cartao { background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 24px; border: 1px solid var(--linha); }
+  
+  .campo { margin-bottom: 18px; }
+  .campo label { display: block; font-size: 14px; font-weight: 600; color: var(--gestao); margin-bottom: 6px; }
+  .campo input, .campo select, .campo textarea { 
+    width: 100%; padding: 12px 16px; border: 1.5px solid var(--linha); border-radius: 12px; 
+    background: #fdfdfd; color: var(--tinta); appearance: none;
+  }
+  .campo input:focus, .campo select:focus, .campo textarea:focus { 
+    outline: none; border-color: var(--gestao-claro); background: #fff; 
+    box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.1);
+  }
+  .campo textarea { resize: vertical; min-height: 90px; }
+
+  .linha-campos, .linha-3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  
+  /* Portal de Login */
+  .portal { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .portal-caixa { width: 100%; max-width: 440px; }
+  .portal-cabeca { text-align: center; margin-bottom: 30px; }
+  .portal-cabeca .sel { 
+    width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 16px; 
+    display: grid; place-items: center; background: linear-gradient(135deg, var(--gestao-claro), #1d6f64); 
+    font-size: 32px; box-shadow: 0 8px 24px rgba(42, 157, 143, 0.3);
+  }
+  .portal-cabeca h1 { font-size: 32px; color: var(--gestao); }
+  .papeis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .papel-op { 
+    border: 2px solid var(--linha); border-radius: 16px; padding: 16px 10px; 
+    text-align: center; background: #fff; cursor: pointer; transition: all 0.2s;
+  }
+  .papel-op .ic { font-size: 28px; display: block; margin-bottom: 6px; }
+  .papel-op .nm { font-size: 14px; font-weight: 700; color: var(--gestao); }
+  .papel-op.on { border-color: var(--gestao-claro); background: #f0fbf9; box-shadow: 0 4px 12px rgba(42, 157, 143, 0.15); }
+
+  /* Seções e Navegação */
+  .voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--cinza); font-size: 14px; font-weight: 600; margin-bottom: 20px; padding: 8px 0; }
+  .barra-secoes { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 24px; scrollbar-width: none; }
+  .barra-secoes::-webkit-scrollbar { display: none; }
+  .barra-secoes button { 
+    padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; 
+    color: var(--cinza); background: #fff; border: 1.5px solid var(--linha); white-space: nowrap;
+  }
+  .barra-secoes button.on { background: var(--gestao); color: #fff; border-color: var(--gestao); box-shadow: 0 4px 12px rgba(38, 70, 83, 0.2); }
+  .barra-secoes button { position: relative; }
+  .barra-secoes button .badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:19px; height:19px; padding:0 5px; margin-left:7px;
+    background: var(--preco-promo,#d5341a); color:#fff; border-radius:10px;
+    font-size:11px; font-weight:800; vertical-align:middle;
+  }
+  .busca-cx { position: relative; margin-bottom: 18px; }
+  .busca-cx input {
+    width: 100%; padding: 12px 14px 12px 42px; border-radius: 12px;
+    border: 1.5px solid var(--linha); background: #fff; font-size: 14.5px; color: var(--gestao);
+  }
+  .busca-cx input:focus { outline: none; border-color: var(--gestao); box-shadow: 0 0 0 3px rgba(38,70,83,.12); }
+  .busca-cx .lupa { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--cinza); pointer-events: none; }
+  .yt-player iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:12px; display:block; }
+  .li { display:flex; justify-content:space-between; gap:12px; font-size:13.5px; padding:3px 0; color:var(--gestao); }
+
+  .titulo-secao { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+  .titulo-secao h2 { font-size: 26px; color: var(--gestao); }
+
+  /* Grade e Itens */
+  .grade { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .item-linha { 
+    background: #fff; border-radius: 16px; border: 1px solid var(--linha); 
+    padding: 16px; display: flex; align-items: center; gap: 16px; transition: all 0.2s;
+  }
+  .item-linha:hover { border-color: var(--gestao-claro); box-shadow: var(--sombra); }
+  .item-linha .corpo { flex: 1; min-width: 0; }
+  .item-linha .nome { font-weight: 700; color: var(--gestao); font-size: 16px; margin-bottom: 4px; }
+  .item-foto { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #f8f9fa; border: 1px solid var(--linha); }
+  .acoes { display: flex; gap: 8px; margin-top: 10px; width: 100%; border-top: 1px solid #f0f0f0; padding-top: 12px; }
+  .item-linha { flex-direction: column; align-items: flex-start; }
+  .item-topo-linha { display: flex; align-items: center; gap: 16px; width: 100%; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .stat { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--linha); text-align: center; }
+  .stat .n { font-size: 32px; font-weight: 800; color: var(--gestao); line-height: 1; margin-bottom: 4px; }
+  .stat .r { font-size: 13px; color: var(--cinza); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Cards de Patrocínio e Banners */
+  .banners { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .pcard { 
+    background: #fff; border-radius: 20px; border: 1px solid var(--linha); 
+    overflow: hidden; display: flex; flex-direction: column; transition: all 0.3s;
+  }
+  .pcard:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+  .pcard .ph { height: 160px; background: var(--patroc); background-size: cover; background-position: center; display: grid; place-items: center; color: #fff; font-size: 40px; }
+  .pcard .bd { padding: 20px; flex: 1; }
+  .pcard .rod { padding: 16px 20px; background: #fcfcfc; border-top: 1px solid var(--linha); display: flex; flex-direction: column; gap: 12px; }
+  .pcard .rod .botoes { display: flex; gap: 8px; width: 100%; }
+  .pcard .rod .botoes button { flex: 1; }
+
+  /* Modais */
+  .modal-fundo { position: fixed; inset: 0; background: rgba(15, 46, 34, 0.7); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 200; padding: 20px; }
+  .modal-fundo.on { display: grid; }
+  .modal { background: #fff; border-radius: 24px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+  .modal-cabeca { padding: 20px 24px; border-bottom: 1px solid var(--linha); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 10; }
+  .modal-corpo { padding: 24px; }
+  .modal-pe { padding: 0 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Toast */
+  .toast-area { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 400px; }
+  .toast { background: var(--gestao); color: #fff; padding: 14px 24px; border-radius: 16px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; }
+
+  /* Ajustes para Mobile */
+  @media (max-width: 600px) {
+    .topo { padding: 10px 16px; }
+    .marca span:not(.cesta):not(.selo-g) { display: none; }
+    .quem { display: none; }
+    .btn-sair { padding: 6px 12px; }
+    
+    main { padding: 16px 16px 100px; }
+    .titulo-secao h2 { font-size: 22px; }
+    
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat { padding: 16px; }
+    .stat .n { font-size: 26px; }
+    
+    .papeis { grid-template-columns: 1fr; }
+    .linha-campos, .linha-3 { grid-template-columns: 1fr; }
+    
+    .modal { border-radius: 20px 20px 0 0; position: absolute; bottom: 0; max-height: 95vh; }
+    .modal-pe { grid-template-columns: 1fr; }
+    
+    .item-linha { padding: 12px; }
+    .acoes { flex-wrap: wrap; }
+    .acoes button { flex: 1; min-width: calc(50% - 4px); }
+  }
+
+  /* Classes de utilidade */
+  .escondido { display: none !important; }
+  .tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .tag.on { background: #e6fcf5; color: #0ca678; }
+  .tag.off { background: #f1f3f5; color: #868e96; }
+  .tag.promo { background: #fff5f5; color: #fa5252; }
+  .tag.pendente { background: #fff4e0; color: #d4841a; }
+
+  .vazio { text-align: center; padding: 48px 20px; color: var(--cinza); }
+  .vazio .ic { font-size: 44px; opacity: .5; margin-bottom: 12px; }
+  .vazio b { display: block; font-size: 16px; color: var(--gestao); margin-bottom: 6px; }
+  .vazio p { font-size: 14px; }
+  .vazio .btn { margin-top: 18px; }
+
+</style>
+</head>
+<body>
+
+<!-- O restante do código HTML e JavaScript permanece idêntico ao original, 
+     garantindo que a funcionalidade não seja alterada, apenas o layout. -->
+
+<div id="carregando" class="carregando"><div class="spinner"></div></div>
+
+<!-- TOPO -->
+<div id="topo" class="topo escondido">
+  <div class="marca"><span class="cesta">🛒</span><span>Cesta</span><span class="selo-g">Gerencial</span></div>
+  <div class="dir">
+    <span class="nuvem" id="status-nuvem"><span class="pt"></span> nuvem</span>
+    <div class="quem"><span>conectado como</span><b id="topo-nome"></b></div>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div id="tela-portal" class="portal escondido">
+  <div class="portal-caixa">
+    <div class="portal-cabeca">
+      <div class="sel">⚙️</div>
+      <h1>Cesta · Gerencial</h1>
+      <p>Acesso restrito — administração e lojas</p>
+    </div>
+    <div class="cartao">
+      <div class="papeis">
+        <div class="papel-op on" data-papel="admin" onclick="selPapel('admin')"><span class="ic">⚙️</span><span class="nm">Administrador</span></div>
+        <div class="papel-op" data-papel="supermercado" onclick="selPapel('supermercado')"><span class="ic">🏪</span><span class="nm">Supermercado</span></div>
+      </div>
+      <div class="campo"><label id="lbl-user">Usuário</label><input id="entrar-user" type="text" placeholder="admin"></div>
+      <div class="campo"><label>Senha</label><input id="entrar-senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()"></div>
+      <button class="btn full" onclick="fazerLogin()">Entrar</button>
+      <p class="dica-login" id="dica-login" style="text-align:center; font-size:12px; color:var(--cinza); margin-top:16px;"></p>
+      <p class="dica-login" style="margin-top:18px; opacity:.7; text-align:center; font-size:12px;">É cliente? <a href="#" id="link-site" style="font-weight:600; color:var(--verde);">Acesse o site da Cesta</a></p>
+    </div>
+  </div>
+</div>
+
+<main id="conteudo" class="escondido"></main>
+
+<div id="modal-fundo" class="modal-fundo" onclick="if(event.target===this)fecharModal()">
+  <div class="modal">
+    <div class="modal-cabeca"><h3 id="modal-titulo">Título</h3><button class="x" onclick="fecharModal()" style="font-size:28px; color:var(--cinza);">&times;</button></div>
+    <div class="modal-corpo" id="modal-corpo"></div>
+    <div class="modal-pe" id="modal-pe"></div>
+  </div>
+</div>
+
+<div class="toast-area" id="toast-area"></div>
+
+<!-- Scripts (Injetando o conteúdo original aqui) -->
+<script type="module">
+/* ============================================================
+   CESTA · GERENCIAL — Firebase Firestore (admin + supermercados)
+   ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc,
+  deleteDoc, query, where, writeBatch, onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAI438jAhAjqJUh16cCeQK7jN2xOy5N2LQ",
+  authDomain: "minha-cesta-a9292.firebaseapp.com",
+  projectId: "minha-cesta-a9292",
+  storageBucket: "minha-cesta-a9292.firebasestorage.app",
+  messagingSenderId: "266680672755",
+  appId: "1:266680672755:web:64905352f65a93f3187286",
+  measurementId: "G-DBTYX7WSWP"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+/* ====== camada de dados ====== */
+async function fsAll(col){ const s=await getDocs(collection(db,col)); return s.docs.map(d=>({id:d.id,...d.data()})); }
+async function fsGet(col,id){ const s=await getDoc(doc(db,col,id)); return s.exists()?{id:s.id,...s.data()}:null; }
+async function fsAdd(col,obj){ const r=await addDoc(collection(db,col),obj); return r.id; }
+async function fsSet(col,id,obj){ await setDoc(doc(db,col,id),obj); }
+async function fsUpd(col,id,obj){ await updateDoc(doc(db,col,id),obj); }
+async function fsDel(col,id){ await deleteDoc(doc(db,col,id)); }
+async function fsWhere(col,campo,val){ const s=await getDocs(query(collection(db,col),where(campo,"==",val))); return s.docs.map(d=>({id:d.id,...d.data()})); }
+
+/* ====== utilidades ====== */
+const $ = s=>document.querySelector(s);
+const reais = v=>"R$ "+(Number(v)||0).toFixed(2).replace(".",",");
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const EMOJI_CAT={Mercearia:"🛒",Hortifruti:"🥬","Laticínios":"🥛",Bebidas:"🥤",Limpeza:"🧼","Higiene":"🧴",Padaria:"🥖","Açougue":"🥩",Congelados:"🧊",Outros:"📦"};
+const CATEGORIAS=["Mercearia","Hortifruti","Laticínios","Bebidas","Limpeza","Higiene","Padaria","Açougue","Congelados","Outros"];
+
+/* ====== WhatsApp / telefone / YouTube ====== */
+function soDigitos(s){return String(s||"").replace(/\D/g,"");}
+// normaliza para o formato do wa.me (assume Brasil/55 quando faltar DDI)
+function zapNumero(tel){
+  let d=soDigitos(tel); if(!d) return null;
+  if(d.startsWith("0")) d=d.replace(/^0+/,"");
+  if(d.length<=11 && !d.startsWith("55")) d="55"+d;
+  return d;
+}
+function zapLink(tel,texto){
+  const d=zapNumero(tel); if(!d) return null;
+  return `https://wa.me/${d}?text=${encodeURIComponent(texto||"")}`;
+}
+function ytId(url){
+  const m=String(url||"").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+// "no Supermercado X" — evita duplicar quando o nome já indica o tipo de loja
+function refSuper(nome){
+  const n=String(nome||"").trim();
+  if(!n) return "Supermercado";
+  return /^(super\s?mercado|mercado|hortifruti|atacad|empório|emporio|mercearia|minimercado|mini\s?mercado)/i.test(n) ? n : "Supermercado "+n;
+}
+
+function toast(msg,erro=false){
+  const t=document.createElement("div");
+  t.className="toast"+(erro?" erro":"");
+  t.innerHTML=(erro?"⚠️ ":"✓ ")+esc(msg);
+  $("#toast-area").appendChild(t);
+  setTimeout(()=>{t.style.opacity="0";t.style.transition=".3s";setTimeout(()=>t.remove(),300);},2800);
+}
+function abrirModal(titulo,corpo,rodape=""){
+  $("#modal-titulo").textContent=titulo; $("#modal-corpo").innerHTML=corpo; $("#modal-pe").innerHTML=rodape;
+  $("#modal-fundo").classList.add("on");
+}
+function fecharModal(){$("#modal-fundo").classList.remove("on");}
+function confirmar(titulo,texto,fn,rotulo="Confirmar"){
+  abrirModal(titulo,`<p style="color:var(--cinza);font-size:14.5px">${esc(texto)}</p>`,
+    `<button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+     <button class="btn" style="background:var(--preco-promo)" id="btn-conf">${esc(rotulo)}</button>`);
+  $("#btn-conf").onclick=async()=>{ await fn(); fecharModal(); };
+}
+function vazioHTML(ic,t,p,onclick="",botao=""){
+  return `<div class="vazio"><div class="ic">${ic}</div><b style="color:var(--gestao);font-size:16px">${esc(t)}</b><p>${esc(p)}</p>${botao?`<button class="btn" onclick="${onclick}">${esc(botao)}</button>`:""}</div>`;
+}
+
+/* ====== FOTOS: compressão e campo reaproveitável ====== */
+// guarda o data URL atual de cada campo de foto por chave
+const FOTOS={};
+function comprimirImagem(file, maxDim=720, q=0.72){
+  return new Promise((res,rej)=>{
+    if(!file) return rej("sem arquivo");
+    if(file.size>8*1024*1024) return rej("Imagem muito grande (máx 8MB). Escolha outra.");
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        let{width:w,height:h}=img;
+        if(w>h && w>maxDim){h=Math.round(h*maxDim/w);w=maxDim;}
+        else if(h>=w && h>maxDim){w=Math.round(w*maxDim/h);h=maxDim;}
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        res(cv.toDataURL("image/jpeg",q));
+      };
+      img.onerror=()=>rej("Arquivo não é uma imagem válida.");
+      img.src=fr.result;
+    };
+    fr.onerror=()=>rej("Falha ao ler a imagem.");
+    fr.readAsDataURL(file);
+  });
+}
+// devolve o HTML de um campo de foto; `chave` identifica os inputs
+function campoFotoHTML(chave,label,valorAtual="",emojiFallback="🖼️"){
+  FOTOS[chave]=valorAtual||"";
+  const previa=valorAtual
+    ? `<img src="${valorAtual}" class="foto-previa" id="prev-${chave}">`
+    : `<div class="foto-previa" id="prev-${chave}">${emojiFallback}</div>`;
+  return `<div class="foto-campo"><label style="display:block;font-size:13px;font-weight:600;color:var(--gestao);margin-bottom:6px">${esc(label)}</label>
+    <div class="foto-drop">
+      ${previa}
+      <div class="foto-acoes">
+        <input type="file" id="file-${chave}" accept="image/*" style="font-size:13px">
+        <input type="text" id="url-${chave}" placeholder="ou cole um link de imagem (https://...)" style="padding:8px 10px;border:1.5px solid var(--linha);border-radius:8px;background:var(--creme)">
+        <div class="min" id="min-${chave}">JPG/PNG · será redimensionada para caber na nuvem.</div>
+      </div>
+    </div></div>`;
+}
+// liga os eventos do campo de foto após inserir no DOM
+function ligarCampoFoto(chave){
+  const fileEl=$("#file-"+chave), urlEl=$("#url-"+chave), prev=$("#prev-"+chave), min=$("#min-"+chave);
+  const setPrev=src=>{
+    if(prev.tagName==="IMG"){ prev.src=src; }
+    else { const img=new Image(); img.className="foto-previa"; img.id="prev-"+chave; img.src=src; prev.replaceWith(img); }
+  };
+  fileEl?.addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    min.textContent="Processando imagem…";
+    try{ const d=await comprimirImagem(f); FOTOS[chave]=d; setPrev(d); min.textContent="Imagem pronta ✓"; if(urlEl)urlEl.value=""; }
+    catch(err){ min.textContent=String(err); toast(String(err),true); }
+  });
+  urlEl?.addEventListener("input",()=>{
+    const u=urlEl.value.trim();
+    if(/^https?:\/\//i.test(u)){ FOTOS[chave]=u; setPrev(u); min.textContent="Usando link externo ✓"; }
+    else if(!u && !($("#file-"+chave)?.files?.length)){ FOTOS[chave]=""; }
+  });
+}
+
+/* ====== CEP → geolocalização (ViaCEP + Nominatim/OSM) ====== */
+async function buscarCEP(cep){
+  const limpo=String(cep).replace(/\D/g,"");
+  if(limpo.length!==8) throw new Error("CEP deve ter 8 dígitos.");
+  const r=await fetch(`https://viacep.com.br/ws/${limpo}/json/`);
+  const j=await r.json();
+  if(j.erro) throw new Error("CEP não encontrado.");
+  return {cep:limpo,logradouro:j.logradouro||"",bairro:j.bairro||"",cidade:j.localidade||"",uf:j.uf||""};
+}
+async function geocodificar(texto){
+  const url=`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(texto)}`;
+  const r=await fetch(url,{headers:{"Accept":"application/json"}});
+  const j=await r.json();
+  if(!j.length) return null;
+  return {lat:parseFloat(j[0].lat),lng:parseFloat(j[0].lon)};
+}
+
+/* expõe utilidades ao escopo global */
+window.fecharModal=fecharModal;
+
+/* ====== sessão ====== */
+const ADMIN={user:"admin",senha:"admin"};
+let sessao=null;
+let papelSel="admin";
+
+function selPapel(p){
+  papelSel=p;
+  document.querySelectorAll(".papel-op").forEach(el=>el.classList.toggle("on",el.dataset.papel===p));
+  $("#lbl-user").textContent = p==="admin" ? "Usuário" : "E-mail";
+  $("#entrar-user").placeholder = p==="admin" ? "admin" : "loja@email.com";
+  $("#entrar-user").type = p==="admin" ? "text" : "email";
+  $("#dica-login").innerHTML = p==="admin"
+    ? 'Acesso de teste — <code>admin</code> · senha <code>admin</code>'
+    : 'Loja de teste — <code>bompreco@loja.com</code> · senha <code>123</code>';
+}
+
+async function fazerLogin(){
+  const user=$("#entrar-user").value.trim(), senha=$("#entrar-senha").value;
+  if(!user||!senha) return toast("Preencha usuário e senha.",true);
+  if(papelSel==="admin"){
+    if(user===ADMIN.user&&senha===ADMIN.senha){ sessao={papel:"admin",id:0,nome:"Administrador"}; return entrarApp(); }
+    return toast("Usuário ou senha do admin incorretos.",true);
+  }
+  const achados=await fsWhere("supermercados","email",user.toLowerCase());
+  const conta=achados[0];
+  if(!conta||conta.senha!==senha) return toast("E-mail ou senha incorretos.",true);
+  sessao={papel:"supermercado",id:conta.id,nome:conta.nome};
+  entrarApp();
+}
+function sair(){
+  sessao=null;
+  desligarPedidos();
+  try{ localStorage.removeItem("cesta_g_sessao"); }catch(e){}
+  $("#topo").classList.add("escondido"); $("#conteudo").classList.add("escondido");
+  $("#tela-portal").classList.remove("escondido");
+  $("#entrar-user").value=""; $("#entrar-senha").value="";
+}
+function entrarApp(){
+  try{ localStorage.setItem("cesta_g_sessao",JSON.stringify(sessao)); }catch(e){}
+  $("#tela-portal").classList.add("escondido");
+  $("#topo").classList.remove("escondido");
+  $("#conteudo").classList.remove("escondido");
+  $("#topo-nome").textContent = sessao.papel==="admin" ? "Administrador" : sessao.nome;
+  if(sessao.papel==="admin") telaAdmin();
+  else painelLoja(sessao.id,false);
+}
+
+/* ====== seed inicial ======
+   Roda só uma vez na vida do banco: usa um marcador salvo na coleção
+   "config" (doc "seed") para nunca mais recriar os dados de exemplo,
+   mesmo que todos os supermercados sejam excluídos depois. */
+async function semear(){
+  let jaSemeado=null;
+  try{ jaSemeado=await fsGet("config","seed"); }catch(e){ console.error(e); }
+  if(jaSemeado) return;
+  const merc=await fsAll("supermercados");
+  if(merc.length>0){
+    // já existiam dados (de um uso anterior sem o marcador) — apenas grava o marcador e sai
+    try{ await fsSet("config","seed",{feito:true,em:Date.now()}); }catch(e){ console.error(e); }
+    return;
+  }
+  const m1=await fsAdd("supermercados",{nome:"Mercado Bom Preço",email:"bompreco@loja.com",senha:"123",cnpj:"11.111.111/0001-11",whatsapp:"5582988887777",
+    endereco:"Av. Fernandes Lima, 100 — Maceió/AL",cep:"57051160",bairro:"Farol",cidade:"Maceió",uf:"AL",lat:-9.6498,lng:-35.7089,emoji:"🏬"});
+  const m2=await fsAdd("supermercados",{nome:"Hortifruti da Praça",email:"horti@loja.com",senha:"123",cnpj:"22.222.222/0001-22",whatsapp:"5582977776666",
+    endereco:"R. do Comércio, 45 — Centro, Maceió/AL",cep:"57020030",bairro:"Centro",cidade:"Maceió",uf:"AL",lat:-9.6660,lng:-35.7350,emoji:"🥬"});
+  const prods=[
+    [m1,"Arroz tipo 1 — 5kg","Mercearia",27.90,22.90,true],[m1,"Feijão carioca — 1kg","Mercearia",8.49,null,false],
+    [m1,"Óleo de soja — 900ml","Mercearia",7.20,null,false],[m1,"Açúcar refinado — 1kg","Mercearia",4.99,3.79,true],
+    [m1,"Café torrado — 500g","Mercearia",18.90,15.90,true],[m1,"Leite integral — 1L","Laticínios",5.49,null,false],
+    [m1,"Sabão em pó — 1kg","Limpeza",14.90,11.90,true],[m1,"Refrigerante — 2L","Bebidas",8.99,null,false],
+    [m2,"Arroz tipo 1 — 5kg","Mercearia",26.50,null,false],[m2,"Feijão carioca — 1kg","Mercearia",7.99,6.90,true],
+    [m2,"Leite integral — 1L","Laticínios",5.20,null,false],[m2,"Banana prata — kg","Hortifruti",4.99,3.49,true],
+    [m2,"Tomate — kg","Hortifruti",6.90,null,false],[m2,"Alface crespa — un","Hortifruti",2.50,null,false],
+    [m2,"Maçã gala — kg","Hortifruti",9.90,7.90,true],[m2,"Cenoura — kg","Hortifruti",4.20,null,false],
+    [m2,"Ovos — dúzia","Laticínios",12.90,9.90,true],
+  ];
+  for(const [sid,nome,cat,preco,promo,emPromo] of prods)
+    await fsAdd("produtos",{supermercadoId:sid,nome,categoria:cat,emoji:EMOJI_CAT[cat]||"🛒",preco,precoPromocional:promo,emPromocao:emPromo,unidade:"un",foto:"",marca:"",estoque:50});
+  await fsAdd("ofertas",{supermercadoId:m1,titulo:"Semana da Mercearia",descricao:"Itens essenciais com até 25% de desconto.",validade:"Até domingo",cor:"laranja",foto:""});
+  await fsAdd("ofertas",{supermercadoId:m2,titulo:"Feira fresquinha",descricao:"Frutas e verduras selecionadas com preço especial.",validade:"Hoje e amanhã",cor:"verde",foto:""});
+  await fsAdd("patrocinados",{titulo:"Cartão Cesta+",descricao:"Cadastre-se e ganhe 5% de volta nas suas compras.",link:"",validade:"Oferta contínua",foto:"",ativo:true,criadoEm:Date.now()});
+  try{ await fsSet("config","seed",{feito:true,em:Date.now()}); }catch(e){ console.error(e); }
+}
+
+/* ============================================================
+   PAINEL ADMIN — Supermercados + Patrocínios
+   ============================================================ */
+let secaoAdmin="supermercados";
+function irAdmin(sec){ secaoAdmin=sec; telaAdmin(); }
+
+async function telaAdmin(){
+  $("#conteudo").innerHTML=`<div class="vazio"><div class="spinner" style="margin:0 auto"></div></div>`;
+  const [merc,prods,clientes,patroc,comunidade]=await Promise.all([
+    fsAll("supermercados"),fsAll("produtos"),fsAll("clientes").catch(()=>[]),fsAll("patrocinados").catch(()=>[]),fsAll("ofertasComunidade").catch(()=>[])
+  ]);
+  const pendentes=comunidade.filter(o=>(o.status||"pendente")==="pendente").length;
+  let html=`
+    <div class="barra-secoes">
+      <button class="${secaoAdmin==='supermercados'?'on':''}" onclick="irAdmin('supermercados')">🏪 Supermercados</button>
+      <button class="${secaoAdmin==='patrocinios'?'on pat':''}" onclick="irAdmin('patrocinios')">⭐ Ofertas patrocinadas</button>
+      <button class="${secaoAdmin==='comunidade'?'on':''}" onclick="irAdmin('comunidade')">📣 Ofertas da comunidade${pendentes?`<span class="badge">${pendentes}</span>`:""}</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${merc.length}</div><div class="r">Supermercados</div></div>
+      <div class="stat"><div class="n">${prods.length}</div><div class="r">Produtos no total</div></div>
+      <div class="stat"><div class="n">${clientes.length}</div><div class="r">Clientes no site</div></div>
+      <div class="stat"><div class="n">${patroc.filter(p=>p.ativo).length}</div><div class="r">Patrocínios ativos</div></div>
+      <div class="stat"><div class="n">${pendentes}</div><div class="r">Ofertas p/ analisar</div></div>
+    </div>
+    <div id="admin-corpo"></div>`;
+  $("#conteudo").innerHTML=html;
+  if(secaoAdmin==="supermercados") renderSupermercados(merc,prods);
+  else if(secaoAdmin==="comunidade") renderComunidadeAdmin(comunidade);
+  else renderPatrocinios(patroc);
+}
+
+let _admMerc=[], _admProds=[];
+function renderSupermercados(merc,prods){
+  _admMerc=merc; _admProds=prods;
+  const c=$("#admin-corpo");
+  let html=`<div class="titulo-secao">
+      <div><h2>Supermercados</h2><div class="sub">Cadastre lojas com CEP (geolocalização automática), importe catálogos e gerencie cada loja</div></div>
+      <button class="btn" onclick="formSupermercado()">+ Novo supermercado</button>
+    </div>`;
+  if(!merc.length){ c.innerHTML=html+vazioHTML("🏪","Nenhum supermercado","Cadastre o primeiro para começar","formSupermercado()","+ Novo supermercado"); return; }
+  html+=`<div class="busca-cx"><span class="lupa">🔍</span><input id="busca-merc" placeholder="Buscar por nome, e-mail, cidade ou bairro..." oninput="filtrarMerc(this.value)"></div>`;
+  html+=`<div class="grade" id="merc-grade"></div>`;
+  c.innerHTML=html;
+  desenharGradeMerc(merc);
+}
+function desenharGradeMerc(merc){
+  const g=$("#merc-grade"); if(!g) return;
+  if(!merc.length){ g.innerHTML=vazioHTML("🔍","Nenhum supermercado encontrado","Tente outro termo de busca"); return; }
+  let html="";
+  for(const m of merc){
+    const qtd=_admProds.filter(p=>p.supermercadoId===m.id).length;
+    const promo=_admProds.filter(p=>p.supermercadoId===m.id&&p.emPromocao).length;
+    html+=`<div class="item-linha">
+      <div class="info-merc" style="margin:0;box-shadow:none;padding:0;background:transparent;flex:1">
+        <div class="av">${m.emoji||"🏬"}</div>
+        <div class="corpo">
+          <b>${esc(m.nome)}</b>
+          <div>${esc(m.email)} · ${qtd} produto(s)${promo?` · ${promo} em promoção`:""}${m.whatsapp?` · 📲 ${esc(m.whatsapp)}`:""}</div>
+          <div style="font-size:11.5px;opacity:.85">${esc(m.endereco||"Endereço não informado")} ${m.cep?`· CEP ${esc(m.cep.replace(/(\d{5})(\d{3})/,"$1-$2"))}`:""}</div>
+        </div>
+      </div>
+      <div class="acoes">
+        <button class="btn verde peq" onclick="painelLoja('${m.id}',true)">Abrir loja ›</button>
+        <button class="btn fantasma peq" onclick="formSupermercado('${m.id}')">Editar</button>
+        <button class="btn perigo peq" onclick="excluirSupermercado('${m.id}')">🗑</button>
+      </div>
+    </div>`;
+  }
+  g.innerHTML=html;
+}
+function filtrarMerc(termo){
+  const t=String(termo||"").toLowerCase().trim();
+  if(!t) return desenharGradeMerc(_admMerc);
+  const filtrados=_admMerc.filter(m=>
+    (m.nome||"").toLowerCase().includes(t) ||
+    (m.email||"").toLowerCase().includes(t) ||
+    (m.cidade||"").toLowerCase().includes(t) ||
+    (m.bairro||"").toLowerCase().includes(t)
+  );
+  desenharGradeMerc(filtrados);
+}
+
+async function formSupermercado(id=null){
+  let ed=null;
+  try{ ed=id?await fsGet("supermercados",id):null; }
+  catch(e){ console.error(e); toast("Erro ao carregar dados do supermercado.",true); return; }
+  if(id&&!ed){ toast("Supermercado não encontrado.",true); return; }
+  abrirModal(ed?"Editar supermercado":"Novo supermercado",`
+    <div class="campo"><label>Nome da loja</label><input id="f-nome" value="${esc(ed?.nome||"")}" placeholder="Ex.: Mercado Bom Preço"></div>
+    <div class="linha-campos">
+      <div class="campo"><label>E-mail de acesso</label><input id="f-email" type="email" value="${esc(ed?.email||"")}" placeholder="loja@email.com"></div>
+      <div class="campo"><label>Senha do painel da loja</label><input id="f-senha" value="${esc(ed?.senha||"")}" placeholder="Senha"></div>
+    </div>
+    <div class="linha-campos">
+      <div class="campo"><label>CNPJ</label><input id="f-cnpj" value="${esc(ed?.cnpj||"")}" placeholder="00.000.000/0001-00"></div>
+      <div class="campo"><label>Ícone</label><input id="f-emoji" value="${esc(ed?.emoji||"🏬")}" maxlength="2"></div>
+    </div>
+    <div class="campo"><label>WhatsApp da loja (recebe os pedidos)</label>
+      <input id="f-zap" type="tel" value="${esc(ed?.whatsapp||"")}" placeholder="(82) 99999-9999"></div>
+    <div class="campo"><label>CEP</label>
+      <input id="f-cep" type="text" inputmode="numeric" autocomplete="off" value="${esc(ed?.cep?ed.cep.replace(/(\d{5})(\d{3})/,"$1-$2"):"")}" placeholder="00000-000" maxlength="9">
+    </div>
+    <div class="campo"><label>Endereço (rua e número)</label><input id="f-end" value="${esc(ed?.endereco||"")}" placeholder="Rua, nº"></div>
+    ${!ed?`<div class="ajuda">💡 Após cadastrar, abra a loja para <b>importar a lista de produtos</b> e cadastrar fotos.</div>`:""}
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn" id="f-salvar">${ed?"Salvar":"Cadastrar loja"}</button>
+  `);
+
+  $("#f-cep").addEventListener("input",e=>{
+    const d=e.target.value.replace(/\D/g,"").slice(0,8);
+    e.target.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;
+  });
+
+  $("#f-salvar").onclick=async()=>{
+    const nome=$("#f-nome").value.trim(), email=$("#f-email").value.trim().toLowerCase(), senha=$("#f-senha").value;
+    if(!nome||!email||!senha) return toast("Nome, e-mail e senha são obrigatórios.",true);
+    const cepLimpo=$("#f-cep").value.replace(/\D/g,"");
+    if(cepLimpo.length!==8) return toast("Informe um CEP válido (8 dígitos).",true);
+    const dups=(await fsWhere("supermercados","email",email)).filter(s=>s.id!==id);
+    if(dups.length) return toast("Já existe loja com esse e-mail.",true);
+    $("#f-salvar").disabled=true;
+    try{
+      // resolve endereço/bairro/cidade/UF e coordenadas a partir do CEP, em segundo plano
+      let bairro=ed?.bairro||"",cidade=ed?.cidade||"",uf=ed?.uf||"",lat=ed?.lat??null,lng=ed?.lng??null;
+      const cepMudou=cepLimpo!==(ed?.cep||"");
+      if(cepMudou){
+        try{
+          const a=await buscarCEP(cepLimpo);
+          bairro=a.bairro; cidade=a.cidade; uf=a.uf;
+          let geo=null;
+          try{ geo=await geocodificar(`${a.logradouro}, ${a.bairro}, ${a.cidade}, ${a.uf}, Brasil`); }catch(e){}
+          if(!geo){ try{ geo=await geocodificar(`${cepLimpo}, ${a.cidade}, ${a.uf}, Brasil`); }catch(e){} }
+          if(geo){ lat=geo.lat; lng=geo.lng; } else { lat=null; lng=null; }
+        }catch(e){ console.error(e); lat=null; lng=null; }
+      }
+      const enderecoManual=$("#f-end").value.trim();
+      const endereco=enderecoManual ? `${enderecoManual} — ${bairro?bairro+", ":""}${cidade}/${uf}` : (ed?.endereco||"");
+      const obj={nome,email,senha,cnpj:$("#f-cnpj").value.trim(),emoji:$("#f-emoji").value.trim()||"🏬",
+        whatsapp:soDigitos($("#f-zap").value),
+        endereco,cep:cepLimpo,bairro,cidade,uf,lat,lng,enderecoRua:enderecoManual};
+      if(ed){ obj.foto=ed.foto||""; await fsSet("supermercados",id,obj); toast("Supermercado atualizado."); fecharModal(); telaAdmin(); }
+      else{ const novoId=await fsAdd("supermercados",obj); toast("Loja cadastrada. Importe os produtos agora."); fecharModal(); painelLoja(novoId,true); }
+    }catch(e){ console.error(e); toast("Erro ao salvar na nuvem.",true); $("#f-salvar").disabled=false; }
+  };
+}
+
+function excluirSupermercado(id){
+  confirmar("Excluir supermercado","Remove a loja, seus produtos e ofertas da nuvem. Não dá para desfazer.",async()=>{
+    const ps=await fsWhere("produtos","supermercadoId",id); for(const p of ps) await fsDel("produtos",p.id);
+    const os=await fsWhere("ofertas","supermercadoId",id); for(const o of os) await fsDel("ofertas",o.id);
+    await fsDel("supermercados",id);
+    toast("Supermercado removido."); telaAdmin();
+  },"Excluir tudo");
+}
+
+/* ============================================================
+   PATROCÍNIOS — ofertas patrocinadas (nível administração)
+   aparecem no rodapé do site do cliente (antes e depois do login)
+   ============================================================ */
+function renderPatrocinios(lista){
+  const c=$("#admin-corpo");
+  let html=`<div class="titulo-secao">
+      <div><h2>Ofertas patrocinadas</h2><div class="sub">Exibidas no rodapé do site do cliente, antes e depois do login</div></div>
+      <button class="btn patroc" onclick="formPatrocinio()">+ Nova oferta patrocinada</button>
+    </div>`;
+  if(!lista.length){ c.innerHTML=html+vazioHTML("⭐","Nenhuma oferta patrocinada","Crie um anúncio para destacar no rodapé do site","formPatrocinio()","+ Nova oferta patrocinada"); return; }
+  html+=`<div class="banners">`;
+  for(const p of (lista.sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0)))){
+    html+=`<div class="pcard">
+      <div class="ph" ${p.foto?`style="background-image:url('${p.foto}')"`:""}>${p.foto?"":"⭐"}</div>
+      <div class="bd"><h3>${esc(p.titulo)}</h3><p>${esc(p.descricao||"")}</p>
+        ${p.validade?`<div style="font-size:11.5px;color:var(--cinza);margin-top:2px">${esc(p.validade)}</div>`:""}
+        ${p.link?`<div style="font-size:11.5px;color:var(--patroc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ${esc(p.link)}</div>`:""}
+      </div>
+      <div class="rod">
+        <span class="tag ${p.ativo?'on':'off'}">${p.ativo?'● Ativa':'○ Pausada'}</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn fantasma peq" onclick="alternarPatroc('${p.id}')">${p.ativo?'Pausar':'Ativar'}</button>
+          <button class="btn fantasma peq" onclick="formPatrocinio('${p.id}')">Editar</button>
+          <button class="btn perigo peq" onclick="excluirPatroc('${p.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  html+=`</div>`; c.innerHTML=html;
+}
+async function formPatrocinio(id=null){
+  let ed=null;
+  try{ ed=id?await fsGet("patrocinados",id):null; }
+  catch(e){ console.error(e); toast("Erro ao carregar dados da oferta patrocinada.",true); return; }
+  if(id&&!ed){ toast("Oferta patrocinada não encontrada.",true); return; }
+  abrirModal(ed?"Editar oferta patrocinada":"Nova oferta patrocinada",`
+    <div class="campo"><label>Título</label><input id="pt-tit" value="${esc(ed?.titulo||"")}" placeholder="Ex.: Cartão Cesta+ — 5% de volta"></div>
+    <div class="campo"><label>Descrição</label><textarea id="pt-desc" placeholder="Texto do anúncio para o cliente">${esc(ed?.descricao||"")}</textarea></div>
+    <div class="linha-campos">
+      <div class="campo"><label>Validade / chamada</label><input id="pt-val" value="${esc(ed?.validade||"")}" placeholder="Ex.: Oferta contínua"></div>
+      <div class="campo"><label>Link (opcional)</label><input id="pt-link" value="${esc(ed?.link||"")}" placeholder="https://..."></div>
+    </div>
+    ${campoFotoHTML("pt-foto","Imagem do anúncio",ed?.foto||"","⭐")}
+    <div class="campo"><label>Link do YouTube (opcional)</label>
+      <input id="pt-yt" value="${esc(ed?.youtube||"")}" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <label style="display:flex;align-items:center;gap:9px;font-size:14px;color:var(--gestao);font-weight:600;cursor:pointer;margin-top:4px">
+      <input id="pt-ativo" type="checkbox" ${ed?(ed.ativo?"checked":""):"checked"} style="width:18px;height:18px;accent-color:var(--patroc)"> Exibir no site do cliente (ativa)
+    </label>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn patroc" id="pt-salvar">${ed?"Salvar":"Publicar"}</button>
+  `);
+  ligarCampoFoto("pt-foto");
+  $("#pt-salvar").onclick=async()=>{
+    const titulo=$("#pt-tit").value.trim();
+    if(!titulo) return toast("Dê um título à oferta patrocinada.",true);
+    const obj={titulo,descricao:$("#pt-desc").value.trim(),validade:$("#pt-val").value.trim(),
+      link:$("#pt-link").value.trim(),foto:FOTOS["pt-foto"]||"",youtube:$("#pt-yt").value.trim(),ativo:$("#pt-ativo").checked,
+      criadoEm:ed?.criadoEm||Date.now()};
+    $("#pt-salvar").disabled=true;
+    try{
+      if(ed){ await fsSet("patrocinados",id,obj); toast("Oferta patrocinada atualizada."); }
+      else{ await fsAdd("patrocinados",obj); toast("Oferta patrocinada publicada."); }
+      fecharModal(); telaAdmin();
+    }catch(e){ console.error(e); toast("Erro ao salvar.",true); $("#pt-salvar").disabled=false; }
+  };
+}
+async function alternarPatroc(id){
+  let p;
+  try{ p=await fsGet("patrocinados",id); }catch(e){ console.error(e); return toast("Erro ao buscar oferta patrocinada.",true); }
+  if(!p) return toast("Oferta patrocinada não encontrada.",true);
+  await fsUpd("patrocinados",id,{ativo:!p.ativo});
+  toast(!p.ativo?"Oferta ativada.":"Oferta pausada."); telaAdmin();
+}
+function excluirPatroc(id){
+  confirmar("Excluir oferta patrocinada","O anúncio deixa de aparecer no rodapé do site.",async()=>{
+    await fsDel("patrocinados",id); toast("Oferta patrocinada removida."); telaAdmin();
+  },"Excluir");
+}
+
+/* ============================================================
+   OFERTAS DA COMUNIDADE — cadastradas pelos clientes
+   precisam de aprovação do administrador antes de aparecerem
+   para todos os clientes (e habilitarem comentários)
+   ============================================================ */
+function cardOfertaComunidadeHTML(o,acoesHTML){
+  const imgs=(o.fotos&&o.fotos.length)?o.fotos:(o.foto?[o.foto]:[]);
+  let fotoSection="";
+  if(imgs.length===0){
+    fotoSection=`<div class="ph">📣</div>`;
+  } else if(imgs.length===1){
+    fotoSection=`<div class="ph" style="background-image:url('${esc(imgs[0])}')"></div>`;
+  } else {
+    const uid="gc-"+o.id.replace(/\W/g,"");
+    const dots=imgs.map((_,i)=>`<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${i===0?"#fff":"rgba(255,255,255,.4)"};cursor:pointer;transition:background .2s" id="${uid}-dot-${i}" onclick="gcCarDot('${uid}',${i},${imgs.length})"></span>`).join("");
+    const slides=imgs.map(img=>`<div style="flex:0 0 100%;height:100%;background:url('${esc(img)}') center/cover no-repeat"></div>`).join("");
+    fotoSection=`<div class="ph" style="padding:0;overflow:hidden;position:relative">
+      <div id="${uid}-track" data-idx="0" style="display:flex;height:100%;transition:transform .35s">${slides}</div>
+      <button onclick="gcCarMove('${uid}',${imgs.length},-1)" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.45);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;z-index:2">‹</button>
+      <button onclick="gcCarMove('${uid}',${imgs.length},1)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.45);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;z-index:2">›</button>
+      <div style="position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px">${dots}</div>
+    </div>`;
+  }
+  return `<div class="pcard">
+    ${fotoSection}
+    <div class="bd">
+      <h3>${esc(o.titulo)}</h3>
+      <p>${esc(o.descricao||"")}</p>
+      <div style="font-size:11.5px;color:var(--cinza);margin-top:8px">Enviada por <b>${esc(o.clienteNome||"cliente")}</b> · ${new Date(o.criadoEm||Date.now()).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</div>
+      ${o.validade?`<div style="font-size:11.5px;color:var(--cinza)">Validade: ${esc(o.validade)}</div>`:""}
+      ${o.prazo?(()=>{const d=new Date(o.prazo);const hoje=new Date();hoje.setHours(0,0,0,0);const expirou=d<hoje;return`<div style="font-size:11.5px;color:${expirou?"var(--preco-promo)":"#2f8152"};margin-top:4px;font-weight:600">${expirou?"⚠️ Prazo expirado: ":"📅 Prazo até: "}${d.toLocaleDateString("pt-BR")}</div>`})():""}
+      ${o.motivo?`<div style="font-size:11.5px;color:var(--preco-promo);margin-top:6px">Motivo da rejeição: ${esc(o.motivo)}</div>`:""}
+    </div>
+    <div class="rod">${acoesHTML}</div>
+  </div>`;
+}
+function renderComunidadeAdmin(lista){
+  const c=$("#admin-corpo");
+  const pendentes=lista.filter(o=>(o.status||"pendente")==="pendente").sort((a,b)=>(a.criadoEm||0)-(b.criadoEm||0));
+  const analisadas=lista.filter(o=>(o.status||"pendente")!=="pendente").sort((a,b)=>(b.analisadoEm||0)-(a.analisadoEm||0));
+  let html=`<div class="titulo-secao">
+      <div><h2>Ofertas da comunidade</h2><div class="sub">Cadastradas pelos próprios clientes. Aprove para publicar a todos os clientes cadastrados ou rejeite informando o motivo.</div></div>
+    </div>`;
+  html+=`<h3 style="font-size:16px;color:var(--gestao);margin-bottom:14px">⏳ Pendentes de análise (${pendentes.length})</h3>`;
+  if(!pendentes.length){
+    html+=vazioHTML("📣","Nenhuma oferta pendente","As novas ofertas enviadas por clientes aparecerão aqui para análise");
+  }else{
+    html+=`<div class="banners">`+pendentes.map(o=>cardOfertaComunidadeHTML(o,`
+      <span class="tag pendente">⏳ Pendente</span>
+      <div class="botoes">
+        <button class="btn verde peq" onclick="aprovarComunidade('${o.id}')">✅ Aprovar</button>
+        <button class="btn perigo peq" onclick="rejeitarComunidade('${o.id}')">❌ Rejeitar</button>
+      </div>
+    `)).join("")+`</div>`;
+  }
+  if(analisadas.length){
+    html+=`<h3 style="font-size:16px;color:var(--gestao);margin:32px 0 14px">📋 Já analisadas</h3><div class="banners">`+analisadas.map(o=>{
+      const aprovada=o.status==="aprovada";
+      return cardOfertaComunidadeHTML(o,`
+        <span class="tag ${aprovada?'on':'off'}">${aprovada?'✅ Publicada para todos':'❌ Rejeitada'}</span>
+        ${aprovada?`
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn fantasma peq" onclick="editarPrazoComunidade('${o.id}','${o.prazo||""}')">📅 ${o.prazo?`Prazo: ${new Date(o.prazo+"T00:00:00").toLocaleDateString("pt-BR")}`:"Definir prazo"}</button>
+            <button class="btn perigo peq" onclick="excluirComunidade('${o.id}')">🗑 Remover do site</button>
+          </div>
+        `:""}
+      `);
+    }).join("")+`</div>`;
+  }
+  c.innerHTML=html;
+}
+async function aprovarComunidade(id){
+  // Abre modal para definir prazo antes de aprovar
+  const ed = await fsGet("ofertasComunidade", id).catch(()=>null);
+  abrirModal("Aprovar oferta da comunidade",`
+    <p style="color:var(--cinza);font-size:14px;margin-bottom:16px">Defina um prazo de exibição para esta oferta (opcional). Após o prazo ela deixa de aparecer automaticamente.</p>
+    <div class="campo"><label>Prazo de exibição (opcional)</label>
+      <input type="date" id="apr-prazo" value="${ed?.prazo||""}" min="${new Date().toISOString().slice(0,10)}" style="padding:12px 16px;border:1.5px solid var(--linha);border-radius:12px;width:100%;background:#fdfdfd;font-size:16px">
+    </div>
+    <div style="background:#eef6f4;border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--gestao)">
+      <b>${esc(ed?.titulo||"")}</b><br>
+      <span style="color:var(--cinza)">${esc(ed?.descricao||"")}</span>
+    </div>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn verde" id="apr-confirmar">✅ Aprovar e publicar</button>
+  `);
+  $("#apr-confirmar").onclick=async()=>{
+    const prazo=$("#apr-prazo").value||"";
+    $("#apr-confirmar").disabled=true;
+    try{
+      await fsUpd("ofertasComunidade",id,{status:"aprovada",motivo:"",prazo,analisadoEm:Date.now(),analisadoPor:sessao?.nome||"Administrador"});
+      toast("Oferta aprovada! Já está visível para todos os clientes."); fecharModal(); telaAdmin();
+    }catch(e){ console.error(e); toast("Erro ao aprovar oferta.",true); $("#apr-confirmar").disabled=false; }
+  };
+}
+function rejeitarComunidade(id){
+  abrirModal("Rejeitar oferta da comunidade",`
+    <p style="color:var(--cinza);font-size:14.5px;margin-bottom:14px">Explique brevemente por que essa oferta não será publicada. O cliente que a enviou poderá ver esse motivo.</p>
+    <div class="campo"><label>Motivo (opcional)</label><textarea id="rej-motivo" placeholder="Ex.: Conteúdo incompleto ou não verificável"></textarea></div>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn perigo" id="rej-confirmar">Rejeitar oferta</button>
+  `);
+  $("#rej-confirmar").onclick=async()=>{
+    const motivo=$("#rej-motivo").value.trim();
+    $("#rej-confirmar").disabled=true;
+    try{
+      await fsUpd("ofertasComunidade",id,{status:"rejeitada",motivo,analisadoEm:Date.now(),analisadoPor:sessao?.nome||"Administrador"});
+      toast("Oferta rejeitada."); fecharModal(); telaAdmin();
+    }catch(e){ console.error(e); toast("Erro ao rejeitar oferta.",true); $("#rej-confirmar").disabled=false; }
+  };
+}
+function editarPrazoComunidade(id, prazoAtual){
+  abrirModal("Prazo da oferta da comunidade",`
+    <p style="color:var(--cinza);font-size:14px;margin-bottom:16px">Define até quando essa oferta ficará visível no site. Deixe em branco para exibir sem prazo determinado.</p>
+    <div class="campo"><label>Prazo de exibição</label>
+      <input type="date" id="ep-prazo" value="${prazoAtual||""}" min="${new Date().toISOString().slice(0,10)}" style="padding:12px 16px;border:1.5px solid var(--linha);border-radius:12px;width:100%;background:#fdfdfd;font-size:16px">
+    </div>
+    <p style="font-size:12px;color:var(--cinza);margin-top:4px">Ao atingir o prazo, a oferta deixará de aparecer automaticamente para os clientes.</p>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn perigo fantasma peq" onclick="salvarPrazoComunidade('${id}',true)" style="background:#fff5f5">Remover prazo</button>
+    <button class="btn verde" id="ep-salvar">Salvar prazo</button>
+  `);
+  document.querySelector("#modal-pe").style.gridTemplateColumns="1fr auto 1fr";
+  $("#ep-salvar").onclick=()=>salvarPrazoComunidade(id,false);
+}
+async function salvarPrazoComunidade(id, remover){
+  const prazo=remover?"":(($("#ep-prazo")?.value)||"");
+  try{
+    await fsUpd("ofertasComunidade",id,{prazo});
+    toast(remover?"Prazo removido.":"Prazo atualizado."); fecharModal(); telaAdmin();
+  }catch(e){ console.error(e); toast("Erro ao atualizar prazo.",true); }
+}
+function excluirComunidade(id){
+  confirmar("Remover oferta do site","A oferta deixa de aparecer para os clientes, mas o histórico de quem a analisou é perdido.",async()=>{
+    await fsDel("ofertasComunidade",id); toast("Oferta removida."); telaAdmin();
+  },"Remover");
+}
+
+/* ============================================================
+   PAINEL DA LOJA — produtos (com fotos/importação) + ofertas
+   ============================================================ */
+let lojaAtual=null, abaLoja="produtos";
+let cachePedidos=[], unsubPedidos=null, _pedLojaId=null, _pedAguardando=0;
+
+async function painelLoja(id,ehAdmin){
+  lojaAtual={id,ehAdmin};
+  $("#conteudo").innerHTML=`<div class="vazio"><div class="spinner" style="margin:0 auto"></div></div>`;
+  const m=await fsGet("supermercados",id);
+  if(!m){ toast("Loja não encontrada.",true); return ehAdmin?telaAdmin():sair(); }
+  const prods=(await fsWhere("produtos","supermercadoId",id)).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const ofertas=await fsWhere("ofertas","supermercadoId",id);
+
+  $("#conteudo").innerHTML=`
+    ${ehAdmin?`<a class="voltar" onclick="telaAdmin()">‹ Voltar aos supermercados</a>`:""}
+    <div class="info-merc">
+      <div class="av">${m.emoji||"🏬"}</div>
+      <div class="corpo"><b>${esc(m.nome)}</b>
+        <div>${esc(m.endereco||"Endereço não informado")} · ${esc(m.email)}</div>
+        <div>${m.cep?`<span class="pin">📍 CEP ${esc(m.cep.replace(/(\d{5})(\d{3})/,"$1-$2"))}</span>`:`<span style="color:var(--preco-promo);font-weight:600">⚠ CEP não informado</span>`}</div>
+      </div>
+      <button class="btn fantasma peq" onclick="formSupermercado('${m.id}')">Editar dados</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${prods.length}</div><div class="r">Produtos</div></div>
+      <div class="stat"><div class="n">${prods.filter(p=>p.emPromocao).length}</div><div class="r">Em promoção</div></div>
+      <div class="stat"><div class="n">${ofertas.length}</div><div class="r">Ofertas (banners)</div></div>
+    </div>
+    <div class="barra-secoes">
+      <button class="${abaLoja==='produtos'?'on':''}" onclick="irLoja('produtos')">📦 Mercadorias</button>
+      <button class="${abaLoja==='ofertas'?'on':''}" onclick="irLoja('ofertas')">🏷️ Ofertas</button>
+      <button class="${abaLoja==='pedidos'?'on':''}" onclick="irLoja('pedidos')">📬 Pedidos<span class="badge" id="badge-ped" style="display:${_pedAguardando>0?'inline-flex':'none'}">${_pedAguardando>0?_pedAguardando:''}</span></button>
+    </div>
+    <div id="loja-corpo"></div>`;
+  ligarPedidos(id);
+  if(abaLoja==="produtos") renderProdutos(prods);
+  else if(abaLoja==="ofertas") renderOfertas(ofertas);
+  else renderPedidos();
+}
+function irLoja(aba){ abaLoja=aba; painelLoja(lojaAtual.id,lojaAtual.ehAdmin); }
+
+/* ====== PEDIDOS recebidos (tempo real) ====== */
+let _pedErro=null;
+function ligarPedidos(id){
+  if(_pedLojaId===id && unsubPedidos) return;   // já ouvindo esta loja
+  if(unsubPedidos){ unsubPedidos(); unsubPedidos=null; }
+  _pedLojaId=id; _pedAguardando=-1; _pedErro=null;
+  unsubPedidos=onSnapshot(query(collection(db,"pedidos"),where("supermercadoId","==",id)),snap=>{
+    _pedErro=null;
+    cachePedidos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0));
+    const aguardando=cachePedidos.filter(p=>(p.status||"aguardando")==="aguardando").length;
+    if(_pedAguardando>=0 && aguardando>_pedAguardando) toast("📬 Novo pedido recebido!");
+    _pedAguardando=aguardando;
+    const b=$("#badge-ped"); if(b){ b.style.display=aguardando>0?"inline-flex":"none"; b.textContent=aguardando||""; }
+    if(abaLoja==="pedidos" && lojaAtual && lojaAtual.id===id) renderPedidos();
+  },err=>{
+    console.error("Erro ao ouvir pedidos:",err);
+    _pedErro=err;
+    toast("Não foi possível carregar os pedidos: "+(err.code||err.message||err),true);
+    if(abaLoja==="pedidos" && lojaAtual && lojaAtual.id===id) renderPedidos();
+  });
+}
+function desligarPedidos(){ if(unsubPedidos){ unsubPedidos(); unsubPedidos=null; } _pedLojaId=null; _pedAguardando=0; cachePedidos=[]; _pedErro=null; }
+
+function renderPedidos(){
+  const c=$("#loja-corpo"); if(!c) return;
+  let html=`<div class="titulo-secao">
+      <div><h2>Pedidos recebidos</h2><div class="sub">Listas enviadas pelos clientes — confirme ou recuse e fale por WhatsApp</div></div>
+    </div>`;
+  if(_pedErro){
+    const cod=_pedErro.code||"";
+    const dica = /permission|insufficient/i.test(cod+" "+_pedErro.message)
+      ? "Parece falta de permissão no Firestore. Publique as regras que liberam a coleção <b>pedidos</b> (read/create/update) no console do Firebase."
+      : "Verifique sua conexão e as regras do Firestore.";
+    c.innerHTML=html+`<div class="vazio"><div class="ic">⚠️</div><b style="color:var(--preco-promo);font-size:16px">Não foi possível carregar os pedidos</b><p>${esc(_pedErro.code||_pedErro.message||String(_pedErro))}</p><p style="margin-top:8px">${dica}</p></div>`;
+    return;
+  }
+  if(!cachePedidos.length){ c.innerHTML=html+vazioHTML("📬","Nenhum pedido ainda","Quando um cliente finalizar a lista escolhendo sua loja, o pedido aparece aqui em tempo real."); return; }
+  html+=`<div class="grade">`;
+  for(const p of cachePedidos){
+    const st=p.status||"aguardando";
+    const cor=st==="confirmado"?"#2f8152":(st==="recusado"?"var(--preco-promo)":"#b8761c");
+    const rotuloSt=st==="confirmado"?"✅ Confirmado":(st==="recusado"?"❌ Recusado":"⏳ Aguardando");
+    const data=p.criadoEm?new Date(p.criadoEm).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+    const itens=(p.itens||[]).map(i=>`<div class="li"><span>${i.emoji||"🛒"} ${esc(i.nome)} ×${i.qtd}</span><span>${reais((i.preco||0)*(i.qtd||0))}</span></div>`).join("");
+    const msgConf=`Olá ${p.clienteNome||""}! Seu pedido no ${refSuper(sessao.nome)} foi CONFIRMADO ✅. Já estamos separando seus itens. Total: ${reais(p.total)}. Qualquer dúvida, é só responder aqui.`;
+    const waCli=zapLink(p.clienteTelefone,msgConf);
+    html+=`<div class="item-linha" style="flex-direction:column;align-items:stretch;gap:11px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <b style="font-size:16px;color:var(--gestao)">${esc(p.clienteNome||"Cliente")}</b>
+          <div style="font-size:12px;color:var(--cinza)">${data}</div>
+          <div style="font-size:12px;color:var(--cinza)">${p.clienteTelefone?`📞 ${esc(p.clienteTelefone)}`:""}${p.clienteEmail?` · ✉️ ${esc(p.clienteEmail)}`:""}</div>
+        </div>
+        <span class="tag" style="background:transparent;border:1.5px solid ${cor};color:${cor};font-weight:700">${rotuloSt}</span>
+      </div>
+      <div style="border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:7px 0">
+        ${itens}
+        <div class="li" style="font-weight:800;color:var(--gestao);margin-top:3px"><span>Total</span><span>${reais(p.total)}</span></div>
+      </div>
+      <div class="acoes" style="flex-wrap:wrap;gap:8px">
+        ${waCli?`<a class="btn verde peq" href="${waCli}" target="_blank" rel="noopener">📲 WhatsApp do cliente</a>`:`<span style="font-size:12px;color:var(--cinza)">Cliente sem WhatsApp</span>`}
+        ${p.clienteEmail?`<a class="btn fantasma peq" href="mailto:${esc(p.clienteEmail)}">✉️ E-mail</a>`:""}
+        ${st==="aguardando"?`
+          <button class="btn peq" style="background:#2f8152;color:#fff" onclick="confirmarPedido('${p.id}')">✅ Confirmar pedido</button>
+          <button class="btn perigo peq" onclick="recusarPedido('${p.id}')">❌ Recusar</button>`:""}
+      </div>
+    </div>`;
+  }
+  html+=`</div>`; c.innerHTML=html;
+}
+
+async function confirmarPedido(pedidoId){
+  const ped=cachePedidos.find(p=>p.id===pedidoId); if(!ped) return;
+  try{
+    const lote=writeBatch(db);
+    const avisos=[];
+    for(const it of (ped.itens||[])){
+      if(!it.produtoId) continue;
+      let prod=null; try{ prod=await fsGet("produtos",it.produtoId); }catch(e){}
+      if(prod && typeof prod.estoque==="number"){
+        const novo=prod.estoque-(Number(it.qtd)||0);
+        lote.update(doc(db,"produtos",it.produtoId),{estoque:novo});
+        if(novo<=0) avisos.push(`${it.nome} (${novo})`);
+      }
+    }
+    lote.update(doc(db,"pedidos",pedidoId),{status:"confirmado",atualizadoEm:Date.now()});
+    await lote.commit();
+    toast("Pedido confirmado. Estoque atualizado.");
+    if(avisos.length) toast("⚠ Estoque zerado/negativo: "+avisos.join(", "),true);
+  }catch(e){ console.error(e); toast("Erro ao confirmar o pedido.",true); }
+}
+async function recusarPedido(pedidoId){
+  confirmar("Recusar pedido","O cliente verá que o pedido foi recusado. Você ainda pode avisá-lo pelo WhatsApp depois.",async()=>{
+    try{ await fsUpd("pedidos",pedidoId,{status:"recusado",atualizadoEm:Date.now()}); toast("Pedido recusado."); }
+    catch(e){ console.error(e); toast("Erro ao recusar o pedido.",true); }
+  },"Recusar pedido");
+}
+
+function renderProdutos(prods){
+  const c=$("#loja-corpo");
+  let html=`<div class="titulo-secao">
+      <div><h2>Mercadorias da loja</h2><div class="sub">Catálogo individual — cadastre com foto, importe ou atualize itens</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn fantasma" onclick="importarProdutos()">⬆️ Importar lista</button>
+        <button class="btn" onclick="formProduto()">+ Produto</button>
+      </div>
+    </div>`;
+  if(!prods.length){ c.innerHTML=html+vazioHTML("📦","Nenhuma mercadoria","Adicione um produto ou importe a lista completa de uma vez","importarProdutos()","⬆️ Importar lista"); return; }
+  const grupos={}; prods.forEach(p=>{(grupos[p.categoria]??=[]).push(p);});
+  for(const cat of Object.keys(grupos).sort()){
+    html+=`<div style="margin:6px 0 9px;font-weight:700;color:var(--gestao);font-size:14px">${EMOJI_CAT[cat]||"📦"} ${esc(cat)} <span style="color:var(--cinza);font-weight:400">· ${grupos[cat].length}</span></div>`;
+    html+=`<div class="grade" style="margin-bottom:18px">`;
+    for(const p of grupos[cat]){
+      const promo=p.emPromocao&&p.precoPromocional;
+      const fig=p.foto?`<img src="${p.foto}" class="item-foto" alt="">`:`<div style="font-size:28px">${p.emoji||"🛒"}</div>`;
+      const estoqueBaixo=(typeof p.estoque==="number"&&p.estoque<=5);
+      const extra=`${p.marca?`<span class="tag" style="background:#eef2f4;color:var(--gestao)">${esc(p.marca)}</span> `:""}${typeof p.estoque==="number"?`<span class="tag" style="background:${estoqueBaixo?"#fde8e8":"#e9f6ee"};color:${estoqueBaixo?"var(--preco-promo)":"#2f8152"}">📦 ${p.estoque} un</span>`:""}`;
+      html+=`<div class="item-linha">
+        ${fig}
+        <div class="corpo">
+          <div class="nome">${esc(p.nome)}</div>
+          <div class="meta">${promo?`<span class="tag promo">PROMO</span> <s style="color:var(--cinza)">${reais(p.preco)}</s> <b style="color:var(--preco-promo)">${reais(p.precoPromocional)}</b>`:`<b style="color:var(--gestao)">${reais(p.preco)}</b>`}</div>
+          ${extra?`<div class="meta" style="margin-top:3px">${extra}</div>`:""}
+        </div>
+        <div class="acoes">
+          <button class="btn ${p.emPromocao?'oferta':'fantasma'} peq" onclick="alternarPromo('${p.id}')">${p.emPromocao?'★':'☆'} Promo</button>
+          <button class="btn fantasma peq" onclick="formProduto('${p.id}')">Editar</button>
+          <button class="btn perigo peq" onclick="excluirProduto('${p.id}')">🗑</button>
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+  c.innerHTML=html;
+}
+
+async function formProduto(id=null){
+  let ed=null;
+  try{ ed=id?await fsGet("produtos",id):null; }
+  catch(e){ console.error(e); toast("Erro ao carregar dados do produto.",true); return; }
+  if(id&&!ed){ toast("Produto não encontrado.",true); return; }
+  abrirModal(ed?"Editar produto":"Novo produto",`
+    <div class="campo"><label>Nome do produto</label><input id="p-nome" value="${esc(ed?.nome||"")}" placeholder="Ex.: Arroz tipo 1 — 5kg"></div>
+    <div class="linha-campos">
+      <div class="campo"><label>Categoria</label><select id="p-cat">${CATEGORIAS.map(c=>`<option ${ed?.categoria===c?"selected":""}>${c}</option>`).join("")}</select></div>
+      <div class="campo"><label>Ícone (sem foto)</label><input id="p-emoji" value="${esc(ed?.emoji||"🛒")}" maxlength="2"></div>
+    </div>
+    ${campoFotoHTML("p-foto","Foto do produto",ed?.foto||"","🛒")}
+    <div class="linha-campos">
+      <div class="campo"><label>Preço normal (R$)</label><input id="p-preco" type="number" step="0.01" min="0" value="${ed?.preco??""}" placeholder="0,00"></div>
+      <div class="campo"><label>Preço promocional (R$)</label><input id="p-promo" type="number" step="0.01" min="0" value="${ed?.precoPromocional??""}" placeholder="opcional"></div>
+    </div>
+    <div class="linha-campos">
+      <div class="campo"><label>Marca</label><input id="p-marca" value="${esc(ed?.marca||"")}" placeholder="Ex.: Tio João"></div>
+      <div class="campo"><label>Estoque (qtd. disponível)</label><input id="p-estoque" type="number" step="1" min="0" value="${ed?.estoque??""}" placeholder="0"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:9px;font-size:14px;color:var(--gestao);font-weight:600;cursor:pointer;margin-top:4px">
+      <input id="p-empromo" type="checkbox" ${ed?.emPromocao?"checked":""} style="width:18px;height:18px;accent-color:var(--verde)"> Exibir como promoção no site
+    </label>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn" id="p-salvar">${ed?"Salvar":"Adicionar"}</button>
+  `);
+  ligarCampoFoto("p-foto");
+  $("#p-salvar").onclick=async()=>{
+    const nome=$("#p-nome").value.trim(), preco=parseFloat($("#p-preco").value);
+    if(!nome||isNaN(preco)) return toast("Informe nome e preço.",true);
+    const promoVal=parseFloat($("#p-promo").value), emPromo=$("#p-empromo").checked;
+    if(emPromo&&(isNaN(promoVal)||promoVal<=0)) return toast("Defina o preço promocional para marcar promoção.",true);
+    const obj={supermercadoId:lojaAtual.id,nome,categoria:$("#p-cat").value,emoji:$("#p-emoji").value.trim()||"🛒",
+      marca:$("#p-marca").value.trim(),estoque:parseInt(soDigitos($("#p-estoque").value),10)||0,
+      foto:FOTOS["p-foto"]||"",preco,precoPromocional:isNaN(promoVal)?null:promoVal,emPromocao:emPromo,unidade:"un"};
+    $("#p-salvar").disabled=true;
+    try{
+      if(ed){ await fsSet("produtos",id,obj); toast("Produto atualizado."); }
+      else{ await fsAdd("produtos",obj); toast("Produto adicionado."); }
+      fecharModal(); painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+    }catch(e){ console.error(e); toast("Erro ao salvar.",true); $("#p-salvar").disabled=false; }
+  };
+}
+async function alternarPromo(id){
+  let p;
+  try{ p=await fsGet("produtos",id); }catch(e){ console.error(e); return toast("Erro ao buscar produto.",true); }
+  if(!p) return toast("Produto não encontrado.",true);
+  if(!p.emPromocao&&(!p.precoPromocional||p.precoPromocional<=0)){ toast("Defina um preço promocional editando o produto.",true); return formProduto(id); }
+  await fsUpd("produtos",id,{emPromocao:!p.emPromocao});
+  toast(!p.emPromocao?"Produto em promoção.":"Promoção retirada.");
+  painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+}
+function excluirProduto(id){
+  confirmar("Excluir produto","O produto sai do catálogo do site.",async()=>{
+    await fsDel("produtos",id); toast("Produto excluído."); painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+  },"Excluir");
+}
+
+/* ===== IMPORTAÇÃO de lista de produtos (CSV) ===== */
+function importarProdutos(){
+  abrirModal("Importar lista de produtos",`
+    <div class="ajuda">
+      Cole uma linha por produto, com colunas separadas por <code>;</code> (ou vírgula/tab):<br>
+      <code>nome ; categoria ; preço ; preço promocional ; marca ; estoque</code><br>
+      Da 4ª coluna em diante tudo é opcional. Cabeçalho é detectado automaticamente.
+      <br><br>Exemplo:<br><code>Arroz 5kg ; Mercearia ; 27,90 ; 22,90 ; Tio João ; 40</code>
+    </div>
+    <div class="campo"><label>Colar lista (CSV)</label>
+      <textarea id="imp-txt" rows="8" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px" placeholder="Arroz tipo 1 — 5kg ; Mercearia ; 27,90 ; 22,90 ; Tio João ; 40&#10;Feijão carioca — 1kg ; Mercearia ; 8,49 ; ; Camil ; 30&#10;Banana prata — kg ; Hortifruti ; 4,99 ; 3,49 ; ; 100"></textarea>
+    </div>
+    <div class="campo"><label>Ou enviar arquivo .csv / .txt</label><input id="imp-arq" type="file" accept=".csv,.txt"></div>
+    <div id="imp-previa"></div>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn" id="imp-ok">Importar produtos</button>
+  `);
+  $("#imp-arq").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>{ $("#imp-txt").value=r.result; previaImport(); }; r.readAsText(f,"utf-8");
+  });
+  $("#imp-txt").addEventListener("input",previaImport);
+  $("#imp-ok").onclick=async()=>{
+    const itens=parseCSVProdutos($("#imp-txt").value);
+    if(!itens.length) return toast("Nada para importar. Confira o formato.",true);
+    $("#imp-ok").disabled=true;
+    try{
+      const lote=writeBatch(db);
+      itens.forEach(it=>{ lote.set(doc(collection(db,"produtos")),{...it,supermercadoId:lojaAtual.id}); });
+      await lote.commit();
+      toast(`${itens.length} produto(s) importado(s).`);
+      fecharModal(); painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+    }catch(e){ console.error(e); toast("Erro ao importar na nuvem.",true); $("#imp-ok").disabled=false; }
+  };
+}
+function parseNum(s){
+  if(s==null) return NaN;
+  s=String(s).replace(/[r$\s]/gi,"").trim();
+  if(!s) return NaN;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  return parseFloat(s);
+}
+function parseCSVProdutos(texto){
+  const linhas=texto.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const out=[];
+  linhas.forEach((l,i)=>{
+    const cols=l.split(/[;,\t]/).map(c=>c.trim());
+    const nome=cols[0];
+    if(!nome) return;
+    const precoCol=parseNum(cols[2]);
+    if(i===0 && (/nome|produto|item/i.test(nome)) && isNaN(precoCol)) return;
+    const preco=isNaN(precoCol)?0:precoCol;
+    let cat=cols[1]||"Outros";
+    cat=CATEGORIAS.find(c=>c.toLowerCase()===cat.toLowerCase())||"Outros";
+    const promo=parseNum(cols[3]);
+    const marca=(cols[4]||"").trim();
+    const estoqueNum=parseInt(soDigitos(cols[5]),10);
+    out.push({nome,categoria:cat,emoji:EMOJI_CAT[cat]||"🛒",preco,foto:"",
+      marca,estoque:isNaN(estoqueNum)?0:estoqueNum,
+      precoPromocional:isNaN(promo)?null:promo,emPromocao:!isNaN(promo)&&promo>0,unidade:"un"});
+  });
+  return out;
+}
+function previaImport(){
+  const itens=parseCSVProdutos($("#imp-txt").value);
+  const box=$("#imp-previa");
+  if(!itens.length){ box.innerHTML=""; return; }
+  box.innerHTML=`<div class="ajuda" style="background:#eef6f4">✓ <b>${itens.length}</b> produto(s) prontos: ${itens.slice(0,4).map(i=>esc(i.nome)).join(", ")}${itens.length>4?"…":""}</div>`;
+}
+
+/* ===== OFERTAS / banners (com foto) ===== */
+function renderOfertas(ofertas){
+  const c=$("#loja-corpo");
+  let html=`<div class="titulo-secao">
+      <div><h2>Ofertas em destaque</h2><div class="sub">Viram banners no topo e rodapé do site do cliente</div></div>
+      <button class="btn oferta" onclick="formOferta()">+ Nova oferta</button>
+    </div>`;
+  if(!ofertas.length){ c.innerHTML=html+vazioHTML("🏷️","Nenhuma oferta","Crie um banner para destacar suas promoções","formOferta()","+ Nova oferta"); return; }
+  html+=`<div class="banners">`;
+  for(const o of ofertas){
+    const foto=o.foto?`<div class="bg" style="background-image:url('${o.foto}')"></div>`:"";
+    html+=`<div class="banner ${o.cor==='verde'?'verde':''} ${o.foto?'com-foto':''}">
+      ${foto}
+      <div class="ed">
+        <button class="btn fantasma peq" style="background:rgba(255,255,255,.9)" onclick="formOferta('${o.id}')">Editar</button>
+        <button class="btn peq" style="background:rgba(255,255,255,.9);color:var(--preco-promo)" onclick="excluirOferta('${o.id}')">🗑</button>
+      </div>
+      <div class="et">Oferta</div><h3>${esc(o.titulo)}</h3><p>${esc(o.descricao||"")}</p>
+      ${o.validade?`<span class="val">${esc(o.validade)}</span>`:""}
+    </div>`;
+  }
+  html+=`</div>`; c.innerHTML=html;
+}
+async function formOferta(id=null){
+  let ed=null;
+  try{ ed=id?await fsGet("ofertas",id):null; }
+  catch(e){ console.error(e); toast("Erro ao carregar dados da oferta.",true); return; }
+  if(id&&!ed){ toast("Oferta não encontrada.",true); return; }
+  abrirModal(ed?"Editar oferta":"Nova oferta",`
+    <div class="campo"><label>Título</label><input id="o-tit" value="${esc(ed?.titulo||"")}" placeholder="Ex.: Semana da Mercearia"></div>
+    <div class="campo"><label>Descrição</label><textarea id="o-desc" placeholder="Resumo para o cliente">${esc(ed?.descricao||"")}</textarea></div>
+    <div class="linha-campos">
+      <div class="campo"><label>Validade</label><input id="o-val" value="${esc(ed?.validade||"")}" placeholder="Ex.: Até domingo"></div>
+      <div class="campo"><label>Cor do banner</label><select id="o-cor"><option value="laranja" ${ed?.cor!=="verde"?"selected":""}>Laranja (promoção)</option><option value="verde" ${ed?.cor==="verde"?"selected":""}>Verde (hortifruti)</option></select></div>
+    </div>
+    ${campoFotoHTML("o-foto","Imagem do banner (opcional)",ed?.foto||"","🏷️")}
+    <div class="campo"><label>Link do YouTube (opcional)</label>
+      <input id="o-yt" value="${esc(ed?.youtube||"")}" placeholder="https://www.youtube.com/watch?v=..."></div>
+  `,`
+    <button class="btn fantasma" onclick="fecharModal()">Cancelar</button>
+    <button class="btn oferta" id="o-salvar">${ed?"Salvar":"Publicar"}</button>
+  `);
+  ligarCampoFoto("o-foto");
+  $("#o-salvar").onclick=async()=>{
+    const titulo=$("#o-tit").value.trim();
+    if(!titulo) return toast("Dê um título à oferta.",true);
+    const obj={supermercadoId:lojaAtual.id,titulo,descricao:$("#o-desc").value.trim(),validade:$("#o-val").value.trim(),cor:$("#o-cor").value,foto:FOTOS["o-foto"]||"",youtube:$("#o-yt").value.trim()};
+    $("#o-salvar").disabled=true;
+    try{
+      if(ed){ await fsSet("ofertas",id,obj); toast("Oferta atualizada."); }
+      else{ await fsAdd("ofertas",obj); toast("Oferta publicada."); }
+      fecharModal(); painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+    }catch(e){ console.error(e); toast("Erro ao salvar.",true); $("#o-salvar").disabled=false; }
+  };
+}
+function excluirOferta(id){
+  confirmar("Excluir oferta","O banner deixa de aparecer no site.",async()=>{
+    await fsDel("ofertas",id); toast("Oferta removida."); painelLoja(lojaAtual.id,lojaAtual.ehAdmin);
+  },"Excluir");
+}
+
+/* ============================================================ INIT ============================================================ */
+/* ====== Carrossel de imagens — painel gerencial ====== */
+function gcCarMove(uid, total, dir){
+  const track=document.getElementById(uid+"-track");
+  if(!track) return;
+  let idx=parseInt(track.dataset.idx||"0")+dir;
+  if(idx<0) idx=total-1;
+  if(idx>=total) idx=0;
+  track.dataset.idx=idx;
+  track.style.transform=`translateX(-${idx*100}%)`;
+  for(let i=0;i<total;i++){
+    const d=document.getElementById(uid+"-dot-"+i);
+    if(d) d.style.background=i===idx?"#fff":"rgba(255,255,255,.4)";
+  }
+}
+function gcCarDot(uid, idx, total){
+  const track=document.getElementById(uid+"-track");
+  if(!track) return;
+  track.dataset.idx=idx;
+  track.style.transform=`translateX(-${idx*100}%)`;
+  for(let i=0;i<total;i++){
+    const d=document.getElementById(uid+"-dot-"+i);
+    if(d) d.style.background=i===idx?"#fff":"rgba(255,255,255,.4)";
+  }
+}
+
+Object.assign(window,{
+  selPapel,fazerLogin,sair,telaAdmin,irAdmin,formSupermercado,excluirSupermercado,painelLoja,irLoja,
+  formProduto,alternarPromo,excluirProduto,importarProdutos,formOferta,excluirOferta,
+  formPatrocinio,alternarPatroc,excluirPatroc,fecharModal,
+  filtrarMerc,confirmarPedido,recusarPedido,
+  aprovarComunidade,rejeitarComunidade,excluirComunidade,editarPrazoComunidade,salvarPrazoComunidade,gcCarMove,gcCarDot,
+  semear
+});
+
+(async function init(){
+  try{
+    const ls=$("#link-site"); if(ls) ls.href="sitecliente.html";
+    // semear() foi desativado do carregamento automático: ele não roda mais sozinho,
+    // então os dados de exemplo nunca mais serão recriados. Para popular o banco
+    // manualmente (ex.: primeira instalação em um projeto novo), abra o console
+    // do navegador (F12) nesta página e digite: semear()
+    selPapel("admin");
+    const s=(()=>{try{return JSON.parse(localStorage.getItem("cesta_g_sessao"));}catch(e){return null;}})();
+    if(s){
+      if(s.papel==="admin"){ sessao=s; entrarApp(); }
+      else{ const loja=await fsGet("supermercados",s.id); if(loja){ sessao={papel:"supermercado",id:loja.id,nome:loja.nome}; entrarApp(); } else $("#tela-portal").classList.remove("escondido"); }
+    }else $("#tela-portal").classList.remove("escondido");
+  }catch(e){
+    console.error(e);
+    document.getElementById("carregando").innerHTML=`<div style="text-align:center;padding:30px;max-width:420px">
+      <div style="font-size:40px">☁️⚠️</div>
+      <h2 style="color:var(--gestao);margin:10px 0">Sem conexão com a nuvem</h2>
+      <p style="color:var(--cinza);font-size:14px">Verifique sua internet e as <b>regras do Firestore</b> (devem permitir leitura/escrita). Detalhe: ${esc(e.message||e)}</p>
+    </div>`;
+    return;
+  }
+  document.getElementById("carregando").style.display="none";
+})();
+</script>
+</body>
+</html>
